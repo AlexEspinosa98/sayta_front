@@ -3812,3 +3812,7 @@ a.contact-card .contact-card-icon { background: var(--blue); color: var(--white)
 .val-paralelo-bar div { height: 100%; background: var(--teal-dark); }
 .trx-escuchar--sint { border-style: dashed; color: #6d28d9; border-color: #c4b5fd; }
 .trx-escuchar--sint:hover { background: #f5f3ff; }
+
+/* términos por verificar (origen IA / estadística / patrón) */
+.tc-porverificar{background:#fef9e7;color:#92400e;border-radius:6px;padding:1px 6px;font-weight:600}
+.trx-armada-pieza--dudosa{outline:1px dashed #d97706;background:#fef9e7;color:#92400e}

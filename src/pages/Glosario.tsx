@@ -3,7 +3,7 @@ import {
   Plus, Edit2, Trash2, RefreshCw, Upload, Search, X,
   Loader2, CheckCircle2, AlertCircle,
   Zap, BookOpen, Globe, Cpu, RotateCcw, FileJson, Download,
-  ClipboardCheck,
+  ClipboardCheck, Check,
 } from 'lucide-react'
 import ValidacionTab from './ValidacionTab'
 import { apiFetch, API_BASE, authHeaders } from '../api'
@@ -46,6 +46,15 @@ interface Termino {
   ejemplos: string[]
   tipo_morfema: string | null
   activo: boolean
+  origen?: string
+  verificado?: boolean
+  nota_origen?: string
+  verificado_en?: string | null
+}
+
+const ORIGEN_TXT: Record<string, string> = {
+  comunidad: 'Comunidad / hablante', taller: 'Taller de lengua', documento: 'Documento fuente',
+  ia: 'Sugerido por IA', estadistico: 'Deducido de frases (estadística)', patron: 'Construido por patrón',
 }
 
 interface EmbeddingVersion {
@@ -287,10 +296,11 @@ function LenguaModal({ title, form, setForm, error, saving, onSave, onClose }: {
 type TerminoFormState = {
   termino: string; lengua: string; termino_es_texto: string;
   definicion: string; pos: string; sinonimos: string; ejemplos: string; activo: boolean
+  origen: string; verificado: boolean; nota_origen: string
 }
 
 function makeEmptyForm(lenguaId: string): TerminoFormState {
-  return { termino: '', lengua: lenguaId, termino_es_texto: '', definicion: '', pos: '', sinonimos: '', ejemplos: '', activo: true }
+  return { termino: '', lengua: lenguaId, termino_es_texto: '', definicion: '', pos: '', sinonimos: '', ejemplos: '', activo: true, origen: 'comunidad', verificado: true, nota_origen: '' }
 }
 
 interface TerminoPerms { crear: boolean; editar: boolean; eliminar: boolean; cargaMasiva: boolean; descargar: boolean }
@@ -304,6 +314,7 @@ function TerminosTab({ lenguas, perms }: { lenguas: Lengua[]; perms: TerminoPerm
   const [filterSearch, setFilterSearch] = useState('')
   const [filterPos, setFilterPos]       = useState('')
   const [filterActivo, setFilterActivo] = useState('true')
+  const [filterVerificado, setFilterVerificado] = useState('')
   const [count, setCount]               = useState(0)
   const [page, setPage]                 = useState(1)
 
@@ -350,12 +361,13 @@ function TerminosTab({ lenguas, perms }: { lenguas: Lengua[]; perms: TerminoPerm
       if (filterSearch) params.set('search', filterSearch)
       if (filterPos)    params.set('pos', filterPos)
       if (filterActivo) params.set('activo', filterActivo)
+      if (filterVerificado) params.set('verificado', filterVerificado)
       const data = await apiFetch(`/terminos/terminos/?${params}`)
       setTerminos(data.results ?? [])
       setCount(data.count ?? 0)
     } catch { setError('Error al cargar términos.') }
     finally { setLoading(false) }
-  }, [filterLengua, filterSearch, filterPos, filterActivo, page])
+  }, [filterLengua, filterSearch, filterPos, filterActivo, filterVerificado, page])
 
   useEffect(() => { load() }, [load])
 
@@ -371,10 +383,17 @@ function TerminosTab({ lenguas, perms }: { lenguas: Lengua[]; perms: TerminoPerm
       sinonimos: t.sinonimos.join(', '),
       ejemplos: t.ejemplos.join('\n'),
       activo: t.activo,
+      origen: t.origen ?? 'comunidad', verificado: t.verificado ?? true, nota_origen: t.nota_origen ?? '',
     })
     setEditing(t); setFormErr(''); setFormMode('edit')
   }
   const closeForm = () => { setFormMode(null); setEditing(null) }
+  const verificarTermino = async (t: Termino, valor: boolean) => {
+    try {
+      await apiFetch(`/terminos/terminos/${t.id}/verificar/`, { method: 'POST', body: JSON.stringify({ verificado: valor, activar: valor }) })
+      load()
+    } catch (e) { setError((e as Error).message) }
+  }
 
   const handleSave = async () => {
     if (!form.termino.trim() || !form.lengua) { setFormErr('Término y lengua son requeridos.'); return }
@@ -388,6 +407,7 @@ function TerminosTab({ lenguas, perms }: { lenguas: Lengua[]; perms: TerminoPerm
         sinonimos: form.sinonimos.split(',').map(s => s.trim()).filter(Boolean),
         ejemplos: form.ejemplos.split('\n').map(s => s.trim()).filter(Boolean),
         activo: form.activo,
+        origen: form.origen, verificado: form.verificado, nota_origen: form.nota_origen,
       }
       if (form.termino_es_texto.trim()) {
         const es = await apiFetch(`/terminos/terminos-es/?search=${encodeURIComponent(form.termino_es_texto.trim())}`)
@@ -442,6 +462,11 @@ function TerminosTab({ lenguas, perms }: { lenguas: Lengua[]; perms: TerminoPerm
           <option value="true">Activos</option>
           <option value="false">Inactivos</option>
         </select>
+        <select className="gl-select gl-select--sm" value={filterVerificado} onChange={e => { setFilterVerificado(e.target.value); setPage(1) }} title="Verificación por la comunidad">
+          <option value="">Verificados y por verificar</option>
+          <option value="true">Solo verificados</option>
+          <option value="false">Solo por verificar</option>
+        </select>
         <div style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
           {perms.crear && (
             <button className="eg-btn eg-btn--primary" onClick={formMode === 'create' ? closeForm : openCreate} disabled={!filterLengua}>
@@ -485,7 +510,7 @@ function TerminosTab({ lenguas, perms }: { lenguas: Lengua[]; perms: TerminoPerm
             <table className="gl-table">
               <thead>
                 <tr>
-                  <th>Término</th><th>Español</th><th>Definición</th><th>POS</th><th>Estado</th>
+                  <th>Término</th><th>Español</th><th>Definición</th><th>POS</th><th>Estado</th><th>Verificación</th>
                   {canEditRow && <th>Acciones</th>}
                 </tr>
               </thead>
@@ -497,6 +522,18 @@ function TerminosTab({ lenguas, perms }: { lenguas: Lengua[]; perms: TerminoPerm
                     <td className="gl-td-gray gl-td-clamp">{t.definicion || '—'}</td>
                     <td><span className="gl-badge gl-badge--blue">{t.pos || 'Sin definir'}</span></td>
                     <td><span className={`gl-badge ${t.activo ? 'gl-badge--green' : 'gl-badge--gray'}`}>{t.activo ? 'Activo' : 'Inactivo'}</span></td>
+                    <td>
+                      <span className={`gl-badge ${t.verificado === false ? 'gl-badge--yellow' : 'gl-badge--green'}`} title={`Origen: ${ORIGEN_TXT[t.origen ?? 'comunidad'] ?? t.origen}${t.nota_origen ? ' · ' + t.nota_origen : ''}`}>
+                        {t.verificado === false ? '⚠ Por verificar' : '✔ Verificado'}
+                      </span>
+                      {t.origen && t.origen !== 'comunidad' && <span className="gl-badge gl-badge--gray" style={{ marginLeft: 4 }}>{ORIGEN_TXT[t.origen] ?? t.origen}</span>}
+                      {perms.editar && t.verificado === false && (
+                        <button className="eg-btn eg-btn--ghost" style={{ marginLeft: 4 }} title="Lo confirmó un hablante: marcar verificado y activarlo" onClick={() => verificarTermino(t, true)}><Check size={13} /> Verificar</button>
+                      )}
+                      {perms.editar && t.verificado !== false && t.origen && t.origen !== 'comunidad' && (
+                        <button className="eg-btn eg-btn--ghost" style={{ marginLeft: 4 }} title="Quitar la marca de verificado" onClick={() => verificarTermino(t, false)}>Dudoso</button>
+                      )}
+                    </td>
                     {canEditRow && (
                       <td>
                         <div className="gl-row-actions">
@@ -653,6 +690,14 @@ function TerminoInlineForm({ title, form, setForm, lenguas, error, saving, onSav
               <input type="checkbox" checked={form.activo} onChange={e => setForm({ ...form, activo: e.target.checked })} />
               <span>Término activo</span>
             </label>
+            <label className="gl-checkbox-row" title="Desmárcalo si el término viene de la IA, de una deducción o aún no lo confirmó un hablante">
+              <input type="checkbox" checked={form.verificado} onChange={e => setForm({ ...form, verificado: e.target.checked })} />
+              <span>Verificado por la comunidad</span>
+            </label>
+            <select className="gl-select gl-select--sm" value={form.origen} onChange={e => setForm({ ...form, origen: e.target.value })} title="Origen del término">
+              {Object.entries(ORIGEN_TXT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+            <input className="gl-input" style={{ maxWidth: 320 }} placeholder="Nota de origen (opcional)" value={form.nota_origen} onChange={e => setForm({ ...form, nota_origen: e.target.value })} />
 
             <div className="gl-kb-row">
               <SpecialKeyboardToggle open={kb.open} onToggle={() => kb.open ? kb.setOpen(false) : kb.openKeyboard()} />

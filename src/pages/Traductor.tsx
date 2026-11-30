@@ -65,7 +65,7 @@ interface Verificacion {
   piezas: { fragmento: string; equivalente: string; inicio?: number; fin?: number }[]
   compuesta_honesta?: {
     frase: string
-    segmentos: { texto: string; tipo: 'pieza' | 'hueco'; origen?: string; termino_lengua?: string; termino_es?: string; funcional?: boolean }[]
+    segmentos: { texto: string; tipo: 'pieza' | 'hueco'; origen?: string; termino_lengua?: string; termino_es?: string; funcional?: boolean; verificado?: boolean }[]
     huecos: string[]
     cobertura: number
     completa: boolean
@@ -221,7 +221,7 @@ function FraseArmada({ c, lengua, direccion }: { c: NonNullable<Verificacion['co
         <span>{c.completa ? 'todas las palabras están en el glosario' : 'entre corchetes: palabras que aún no están en el glosario'}</span></p>
       <p className="trx-armada-frase" lang={haciaLengua ? undefined : 'es'}>
         {c.segmentos.map((s, i) => s.tipo === 'pieza'
-          ? <span key={i} className="trx-armada-pieza" title={`${s.origen} → ${s.texto}`}>{s.texto}</span>
+          ? <span key={i} className={`trx-armada-pieza${s.verificado === false ? ' trx-armada-pieza--dudosa' : ''}`} title={`${s.origen} → ${s.texto}${s.verificado === false ? ' · término por verificar' : ''}`}>{s.texto}{s.verificado === false ? '⚠' : ''}</span>
           : <span key={i} className={`trx-armada-hueco${s.funcional ? ' trx-armada-hueco--func' : ''}`} title={s.funcional ? 'palabra funcional del español; muchas veces no se traduce' : 'no está en el glosario'}>[{s.texto}]</span>)}
         {c.piezas_audio.length > 0 && <EscucharFrase piezas={c.piezas_audio} lengua={lengua} />}
         {haciaLengua && c.completa && <EscucharSintetica texto={c.frase} lengua={lengua} />}
@@ -289,17 +289,18 @@ function VerificacionPanel({ v, texto, lengua, direccion }: { v: Verificacion; t
   )
 }
 
-function ProbBadge({ item }: { item: { probabilidad: number; confianza?: number; nivel?: string; fuente?: string; hipotesis?: boolean } }) {
+function ProbBadge({ item }: { item: { probabilidad: number; confianza?: number; nivel?: string; fuente?: string; hipotesis?: boolean; verificado?: boolean } }) {
   const conf = item.confianza ?? item.probabilidad
   const cls = conf >= 70 ? 'tc-score--high' : conf >= 45 ? 'tc-score--mid' : 'tc-score--low'
   const nivel = item.nivel ? NIVEL_TXT[item.nivel] ?? item.nivel : undefined
   const fuente = item.fuente ? FUENTE_TXT[item.fuente] ?? item.fuente : undefined
-  const titulo = [nivel, fuente && `vía ${fuente}`, item.hipotesis && 'hipótesis sin validar'].filter(Boolean).join(' · ')
+  const titulo = [nivel, fuente && `vía ${fuente}`, item.hipotesis && 'hipótesis sin validar', item.verificado === false && 'término por verificar: aún no lo confirmó un hablante'].filter(Boolean).join(' · ')
   return (
     <div className={`tc-score-wrap ${cls}`} title={titulo} aria-label={`${titulo}: ${Math.round(conf)} de 100`}>
       <span className="tc-score-pct">{Math.round(conf)}<small>/100</small></span>
       <div className="tc-score-bar"><div className="tc-score-fill" style={{ width: `${conf}%` }} /></div>
       {nivel && <span className="tc-score-nivel">{nivel}{item.hipotesis ? ' · hipótesis' : ''}</span>}
+      {item.verificado === false && <span className="tc-score-nivel tc-porverificar">⚠ por verificar</span>}
     </div>
   )
 }
