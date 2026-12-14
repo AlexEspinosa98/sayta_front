@@ -10,6 +10,7 @@ import Setup from './pages/Setup'
 import Registro from './pages/Registro'
 import Perfil from './pages/Perfil'
 import Traductor from './pages/Traductor'
+import ConsultaMedica from './pages/ConsultaMedica'
 import Etiquetado from './pages/Etiquetado'
 import Glosario from './pages/Glosario'
 import Entrenamiento from './pages/Entrenamiento'
@@ -35,6 +36,7 @@ export default function App() {
           </Route>
           <Route element={<RequireAuth check={p => p.traduccion} />}>
             <Route path="/traductor" element={<Traductor />} />
+            <Route path="/consulta" element={<ConsultaMedica />} />
           </Route>
           <Route element={<RequireAuth check={p => p.glosario.leer} />}>
             <Route path="/glosario" element={<Glosario />} />

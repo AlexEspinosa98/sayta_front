@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Home, Library, Activity, Tag, LogOut, LogIn, Languages, Menu, X, Users, ShieldCheck, FileSignature, ChevronLeft, ChevronRight } from 'lucide-react'
+import { BookOpen, Home, Library, Activity, Tag, LogOut, LogIn, Languages, Menu, X, Users, ShieldCheck, FileSignature, ChevronLeft, ChevronRight, Stethoscope } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { resolvePermissions, type Permissions } from '../permissions'
 
@@ -15,7 +15,7 @@ function canAccessPath(path: string, permissions: Permissions) {
     path === '/registro' ||
     path === '/setup' ||
     path === '/perfil' ||
-    (path.startsWith('/traductor') && permissions.traduccion) ||
+    ((path.startsWith('/traductor') || path.startsWith('/consulta')) && permissions.traduccion) ||
     (path.startsWith('/glosario') && permissions.glosario.leer) ||
     (path.startsWith('/entrenamiento') && permissions.modelosAsr.leer) ||
     ((path.startsWith('/dataset-audios') || path.startsWith('/dataset_audio') || path.startsWith('/etiquetado')) && permissions.datasetAudio.leer) ||
@@ -149,6 +149,13 @@ export default function Layout() {
                 <li>
                   <NavLink to="/traductor" className={navLinkClass} onClick={closeMenu}>
                     <Languages size={16} aria-hidden="true" /><span>Traductor</span>
+                  </NavLink>
+                </li>
+              )}
+              {isAuthenticated && permissions.traduccion && (
+                <li>
+                  <NavLink to="/consulta" className={navLinkClass} onClick={closeMenu}>
+                    <Stethoscope size={16} aria-hidden="true" /><span>Consulta</span>
                   </NavLink>
                 </li>
               )}

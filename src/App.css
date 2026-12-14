@@ -3816,3 +3816,126 @@ a.contact-card .contact-card-icon { background: var(--blue); color: var(--white)
 /* términos por verificar (origen IA / estadística / patrón) */
 .tc-porverificar{background:#fef9e7;color:#92400e;border-radius:6px;padding:1px 6px;font-weight:600}
 .trx-armada-pieza--dudosa{outline:1px dashed #d97706;background:#fef9e7;color:#92400e}
+
+/* ── Consulta asistida (experimental) ─────────────────────────────────────── */
+.cm-page { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; }
+.cm-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.cm-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.55rem; color: var(--ink); }
+.cm-title svg { color: var(--teal-dark); }
+.cm-beta { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 999px; padding: 3px 9px; }
+.cm-sub { color: var(--gray-500); margin-top: 4px; max-width: 640px; font-size: .94rem; }
+.cm-header-acciones { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.cm-lengua { display: flex; flex-direction: column; gap: 3px; font-size: .74rem; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: .04em; }
+.cm-lengua select { font: inherit; text-transform: none; letter-spacing: 0; font-size: .92rem; font-weight: 600; color: var(--ink); padding: 8px 10px; border: 1px solid var(--gray-300); border-radius: 10px; background: var(--white); min-width: 150px; }
+.cm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: .88rem; font-weight: 600; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--gray-300); background: var(--white); color: var(--ink); cursor: pointer; }
+.cm-btn:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-light); color: var(--teal-dark); }
+.cm-btn:disabled { opacity: .5; cursor: not-allowed; }
+.cm-btn--primario { background: var(--grad-brand); color: var(--white); border: none; }
+.cm-btn--primario:hover:not(:disabled) { background: var(--grad-brand); color: var(--white); filter: brightness(1.08); }
+.cm-btn--ancho { width: 100%; margin-top: 14px; }
+
+.cm-alarma { display: flex; gap: 10px; align-items: flex-start; background: var(--red-light); color: var(--red-dark); border: 1px solid #f5b7b1; border-radius: var(--r-sm); padding: 11px 14px; margin-bottom: 14px; font-size: .92rem; }
+.cm-alarma svg { flex-shrink: 0; margin-top: 1px; }
+
+.cm-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+@media (max-width: 960px) { .cm-layout { grid-template-columns: 1fr; } }
+
+.cm-chat { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--r); box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+.cm-lista { list-style: none; padding: 18px; display: flex; flex-direction: column; gap: 14px; height: min(58vh, 560px); min-height: 320px; overflow-y: auto; background: var(--off-white); }
+.cm-vacio { margin: auto; text-align: center; color: var(--gray-500); max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cm-vacio svg { color: var(--teal); }
+.cm-vacio-tip { font-size: .85rem; }
+
+.cm-turno { display: flex; gap: 8px; align-items: flex-end; max-width: 86%; }
+.cm-turno--paciente { align-self: flex-start; }
+.cm-turno--medico { align-self: flex-end; flex-direction: row-reverse; }
+.cm-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+.cm-turno--paciente .cm-avatar { background: var(--teal-light); color: var(--teal-dark); }
+.cm-turno--medico .cm-avatar { background: var(--navy); color: var(--white); }
+.cm-burbuja { border-radius: 16px; padding: 10px 13px; min-width: 200px; }
+.cm-turno--paciente .cm-burbuja { background: var(--white); border: 1px solid #cdeaee; border-bottom-left-radius: 4px; }
+.cm-turno--medico .cm-burbuja { background: #eef3fa; border: 1px solid #d5e0ee; border-bottom-right-radius: 4px; }
+.cm-turno--vivo .cm-burbuja { border-style: dashed; }
+.cm-burbuja-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.cm-quien { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gray-500); }
+.cm-hora { font-size: .72rem; color: var(--gray-400); white-space: nowrap; }
+.cm-original { color: var(--ink); font-size: .98rem; line-height: 1.4; }
+.cm-original--lengua { font-family: var(--font-display); font-weight: 600; }
+.cm-traduccion { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--gray-300); }
+.cm-traduccion-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--teal-dark); }
+.cm-traducido { font-size: 1.05rem; font-weight: 600; color: var(--ink); line-height: 1.35; margin-top: 2px; }
+.cm-traducido--lengua { font-family: var(--font-display); font-size: 1.15rem; color: var(--navy); }
+.cm-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.cm-conf { font-size: .72rem; font-weight: 600; color: var(--teal-dark); background: var(--teal-light); border-radius: 999px; padding: 2px 8px; }
+.cm-conf.is-baja { color: #92400e; background: #fef3c7; }
+.cm-flag { font-size: .74rem; color: var(--gray-600); background: var(--gray-100); border-radius: 8px; padding: 2px 8px; }
+.cm-flag--warn { color: #92400e; background: #fef9e7; }
+.cm-acciones { margin-left: auto; display: inline-flex; gap: 2px; }
+.cm-icon { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; border: none; background: transparent; color: var(--gray-500); cursor: pointer; }
+.cm-icon:hover { background: var(--gray-200); color: var(--ink); }
+.cm-editar { display: flex; gap: 4px; align-items: flex-start; margin-top: 4px; }
+.cm-editar textarea { flex: 1; font: inherit; font-size: .95rem; border: 1px solid var(--teal); border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.cm-alts { margin-top: 6px; font-size: .8rem; color: var(--gray-600); }
+.cm-alts ol { margin: 4px 0 0 18px; }
+.cm-procesando { display: flex; align-items: center; gap: 7px; color: var(--gray-500); font-size: .88rem; }
+.cm-error { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--red-dark); font-size: .86rem; }
+.cm-error--suelto { padding: 0 18px 10px; }
+.cm-link { display: inline-flex; align-items: center; gap: 4px; border: none; background: none; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+.cm-composer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; border-top: 1px solid var(--gray-200); background: var(--white); }
+@media (max-width: 640px) { .cm-composer { grid-template-columns: 1fr; } .cm-turno { max-width: 96%; } }
+.cm-lado { display: flex; flex-direction: column; gap: 8px; }
+.cm-hablar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border-radius: 14px; border: none; cursor: pointer; font: inherit; font-size: 1rem; font-weight: 700; color: var(--white); transition: transform .08s, filter .15s; }
+.cm-hablar:hover:not(:disabled) { filter: brightness(1.08); }
+.cm-hablar:active:not(:disabled) { transform: scale(.98); }
+.cm-hablar:disabled { opacity: .45; cursor: not-allowed; }
+.cm-hablar--paciente { background: linear-gradient(140deg, #00697e 0%, #00aebf 100%); }
+.cm-hablar--medico { background: var(--grad-mic); }
+.cm-hablar.is-rec { background: var(--red); animation: cm-pulso 1.2s ease-in-out infinite; }
+@keyframes cm-pulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(192,57,43,.45); } 50% { box-shadow: 0 0 0 8px rgba(192,57,43,0); } }
+@media (prefers-reduced-motion: reduce) { .cm-hablar.is-rec { animation: none; } }
+.cm-escribir { display: flex; align-items: center; gap: 6px; border: 1px solid var(--gray-300); border-radius: 12px; padding: 4px 4px 4px 10px; background: var(--white); }
+.cm-escribir:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,174,191,.15); }
+.cm-escribir textarea { flex: 1; border: none; outline: none; resize: none; font: inherit; font-size: .95rem; padding: 6px 0; max-height: 110px; background: transparent; }
+.cm-enviar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: none; background: var(--teal-dark); color: var(--white); cursor: pointer; flex-shrink: 0; }
+.cm-enviar--medico { background: var(--navy); }
+.cm-enviar:disabled { opacity: .35; cursor: not-allowed; }
+
+.cm-panel { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--r); box-shadow: var(--shadow); position: sticky; top: 84px; }
+.cm-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--gray-200); }
+.cm-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px; border: none; background: none; font: inherit; font-size: .86rem; font-weight: 600; color: var(--gray-500); cursor: pointer; border-bottom: 2px solid transparent; }
+.cm-tabs button.is-on { color: var(--teal-dark); border-bottom-color: var(--teal); }
+.cm-panel-body { padding: 14px 16px; }
+.cm-panel-vacio { color: var(--gray-500); font-size: .9rem; }
+.cm-sintomas { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.cm-sintoma { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 10px; background: var(--teal-light); border-left: 3px solid var(--teal); }
+.cm-sintoma.is-alarma { background: var(--red-light); border-left-color: var(--red); }
+.cm-sintoma.is-negado { background: var(--gray-100); border-left-color: var(--gray-300); }
+.cm-sintoma.is-negado .cm-sintoma-nombre { text-decoration: line-through; color: var(--gray-500); font-weight: 500; }
+.cm-sintoma-nombre { display: flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink); font-size: .92rem; }
+.cm-sintoma.is-alarma .cm-sintoma-nombre { color: var(--red-dark); }
+.cm-sintoma-meta { font-size: .78rem; color: var(--gray-600); }
+.cm-preguntas { margin-top: 16px; }
+.cm-preguntas h3, .cm-concl h3 { display: flex; align-items: center; gap: 6px; font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-600); margin: 12px 0 4px; }
+.cm-hint { font-size: .78rem; color: var(--gray-500); margin-bottom: 6px; }
+.cm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-chip { font: inherit; font-size: .84rem; text-align: left; padding: 6px 10px; border-radius: 10px; border: 1px solid #d5e0ee; background: #eef3fa; color: var(--navy); cursor: pointer; }
+.cm-chip:hover:not(:disabled) { border-color: var(--navy); }
+.cm-concl { display: flex; flex-direction: column; gap: 8px; font-size: .92rem; color: var(--ink); line-height: 1.45; }
+.cm-hipotesis, .cm-vigilar { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.cm-hipotesis li { padding: 7px 9px; border-radius: 9px; background: var(--gray-100); }
+.cm-porque { color: var(--gray-600); }
+.cm-prob { display: inline-block; font-size: .68rem; font-weight: 700; text-transform: uppercase; border-radius: 6px; padding: 1px 6px; margin-right: 6px; }
+.cm-prob--alta { background: #fde2e1; color: var(--red-dark); }
+.cm-prob--media { background: #fef3c7; color: #92400e; }
+.cm-prob--baja { background: var(--gray-200); color: var(--gray-700); }
+.cm-vigilar li { padding-left: 14px; position: relative; color: var(--red-dark); }
+.cm-vigilar li::before { content: '•'; position: absolute; left: 3px; }
+.cm-concl-reco { background: var(--teal-light); border-radius: 9px; padding: 8px 10px; }
+.cm-aviso { display: flex; gap: 6px; align-items: flex-start; font-size: .74rem; color: var(--gray-500); padding: 10px 16px 14px; border-top: 1px solid var(--gray-200); line-height: 1.4; }
+.cm-aviso svg { flex-shrink: 0; margin-top: 2px; }
+.cm-kb-toggle { padding: 6px 8px; flex-shrink: 0; }
+.cm-kb-toggle span, .cm-kb-toggle svg:last-child { display: none; }
+.cm-kb-toggle svg:first-child { display: block; }
+.cm-panel .cm-kb { margin-top: 0; }
+.cm-chat > .trx-kb { margin: 0 14px 14px; }

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Lock, Languages, BookOpen, Cpu, Tag, Clock } from 'lucide-react'
+import { Lock, Languages, BookOpen, Cpu, Tag, Clock, Stethoscope } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 export default function Home() {
@@ -10,6 +10,11 @@ export default function Home() {
       icon: <Languages size={22} />,
       title: 'Traducción semántica',
       desc: 'Búsqueda por similitud usando embeddings entrenados con vocabulario de lenguas indígenas.',
+    },
+    permissions.traduccion && {
+      icon: <Stethoscope size={22} />,
+      title: 'Consulta asistida (experimental)',
+      desc: 'Chat por turnos entre personal de salud y paciente, con traducción en ambos sentidos y síntomas detectados.',
     },
     permissions.transcripcion && {
       icon: <Cpu size={22} />,

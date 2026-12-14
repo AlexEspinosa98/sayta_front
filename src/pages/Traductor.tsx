@@ -138,7 +138,7 @@ function EscucharEjemplo({ termino, lengua }: { termino: string; lengua: string 
 }
 
 /** Voz por piezas reales: encadena las grabaciones de hablantes de cada pieza de la frase. */
-function EscucharFrase({ piezas, lengua }: { piezas: string[]; lengua: string }) {
+export function EscucharFrase({ piezas, lengua }: { piezas: string[]; lengua: string }) {
   const [estado, setEstado] = useState<'idle' | 'cargando' | 'sonando' | 'error'>('idle')
   const [info, setInfo] = useState<{ con_audio: number; piezas: number; faltantes: string[] } | null>(null)
   const clave = piezas.join('||')
@@ -185,7 +185,7 @@ function ttsEstado() {
 }
 
 /** Voz sintética experimental: modelo entrenado con voces de la comunidad; lee cualquier texto en la lengua. */
-function EscucharSintetica({ texto, lengua }: { texto: string; lengua: string }) {
+export function EscucharSintetica({ texto, lengua }: { texto: string; lengua: string }) {
   const [disp, setDisp] = useState(false)
   const [estado, setEstado] = useState<'idle' | 'cargando' | 'sonando' | 'error'>('idle')
   useEffect(() => { let vivo = true; ttsEstado().then(e => { if (vivo) setDisp(!!e[lengua.toLowerCase()]?.disponible || !!e[lengua]?.disponible) }); return () => { vivo = false } }, [lengua])
